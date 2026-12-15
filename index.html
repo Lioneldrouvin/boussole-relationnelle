@@ -240,20 +240,6 @@
     </div>
   </div>
 
-  <div class="step" id="s1">
-    <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:14%"></div></div><div class="prog-label">Étape 1 / 7</div></div>
-    <h2>Posez votre intention</h2>
-    <p class="sub">Un fil conducteur — pas un objectif, une orientation librement choisie.</p>
-    <div class="int-box">
-      <h3>✦ Mon intention pour cette Boussole</h3>
-      <textarea id="intention-text" style="margin-top:.5rem;" placeholder="Ex : Explorer avec honnêteté ce qui me retient... Voir plus clairement ce qui se joue dans ma relation à..."></textarea>
-    </div>
-    <div class="nav">
-      <button class="btn-back" onclick="show('s0')">← Retour</button>
-      <button class="btn btn-g" onclick="show('s2');window.scrollTo({top:0,behavior:'smooth'});">Continuer &rarr;</button>
-    </div>
-  </div>
-
   <!-- POINT D'ENTRÉE — Boussole SVG cliquable -->
   <div class="step" id="s2">
     <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:20%"></div></div><div class="prog-label">Étape 1 / 5</div></div>
@@ -991,6 +977,23 @@ function submitFormspree(){
   var synthType='Synthèse';
   var d=state.data;
   var resume='S:'+( d.S?d.S.main:'?')+' O:'+(d.O?d.O.main:'?')+' N:'+(d.N?d.N.main:'?')+' E:'+(d.E?d.E.main:'?');
+  // Détails ajoutés pour l'e-mail de notification
+  var intentionEl=document.getElementById('intention-text');
+  var intentionTxt=intentionEl?intentionEl.value.trim():'';
+  var PORTES={
+    N:"Nord : une qualité que vous aimez chez l'autre",
+    S:'Sud : une qualité que vous vous reconnaissez',
+    E:"Est : un défaut chez l'autre qui vous agace",
+    O:'Ouest : un défaut que vous vous reconnaissez'
+  };
+  var porteTxt=state.entry?(PORTES[state.entry]||state.entry):'Non renseignée';
+  var ordreTxt=(state.order||[]).join(' > ');
+  function detailDir(k){
+    var x=d[k];
+    if(!x||!x.main) return 'Non renseigné';
+    var tous=(x.words||[]).filter(function(w){return w!==x.main;});
+    return 'Mot choisi : '+x.main+(tous.length?' | Autres mots écrits : '+tous.join(', '):'');
+  }
   console.log('Formspree: prenom='+prenom+' email='+email+' ID='+FORMSPREE_ID);
   if(FORMSPREE_ID==='VOTRE_ID_FORMSPREE') return; // Pas encore configuré
   fetch('https://formspree.io/f/'+FORMSPREE_ID,{
@@ -999,6 +1002,13 @@ function submitFormspree(){
     body:JSON.stringify({
       prenom:prenom,nom:nom,email:email,
       synthese:synthType,boussole:resume,
+      intention:intentionTxt||'Non renseignée',
+      porte_entree:porteTxt,
+      ordre_parcours:ordreTxt,
+      detail_S_qualite_a_stabiliser:detailDir('S'),
+      detail_O_piege_refuge:detailDir('O'),
+      detail_N_qualite_a_autoriser:detailDir('N'),
+      detail_E_allergie_dependance:detailDir('E'),
       date:new Date().toLocaleDateString('fr-FR')
     })
   }).then(function(resp){
